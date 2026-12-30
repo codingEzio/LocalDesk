@@ -162,6 +162,10 @@
       "target": "backend/platform.ts"
     },
     {
+      "source": "backend/projects/backend/directory.ts",
+      "target": "backend/projects/backend/directory.ts"
+    },
+    {
       "source": "backend/projects/backend/exclude.ts",
       "target": "backend/projects/backend/exclude.ts"
     },
@@ -584,6 +588,10 @@
     {
       "source": "tests/projects/db.test.ts",
       "target": "tests/projects/db.test.ts"
+    },
+    {
+      "source": "tests/projects/directory.test.ts",
+      "target": "tests/projects/directory.test.ts"
     },
     {
       "source": "tests/projects/git_fixture.ts",

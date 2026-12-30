@@ -45,7 +45,7 @@ Settings の Workspace sources／Projects and runtime は読取と新規作業�
 
 シェルは LAN にバインドしますが、`shareCatalogOnLan` を有効にし、`lanInterfaces` に対象インターフェース（Mac の Wi-Fi なら `["en0"]` など）を指定するまでは API はローカル専用です。指定インターフェースの現在のサブネットからのみアクセスでき、判定できない場合は拒否します。許可範囲の端末にはプロジェクト一覧、パス、Git 状態だけを読み取り共有し、ソース一覧、モデル設定、ジョブ、会話、変更操作は共有しません。遠隔端末は `/workbench`、会話と操作はホスト上の `localhost` を開きます。個人設定の `sourcePaths` で各モジュールのワークスペース内パスを指定でき、skills は `skills.local.json` で設定します。Host／Origin と能力を検証し、外部 Authorization を信用しません。遠隔クライアントがローカルに見える reverse proxy へ公開しないでください。
 
-Process Compose が二つの HTTP 子プロセスを所有します。`deno task service --dry-run` は Local/runtime に定義を検証保存するだけです。インストールは別操作で、使用中ポート、読込済みラベル、競合 plist を拒否します。安定した PATH ランチャを記録します。プロジェクト実行観察は runtimeRegistry を明示しない限り不明です。SQLite のプロジェクト探索は最新キャッシュであり、全走査の監査履歴ではありません。
+Process Compose が二つの HTTP 子プロセスを所有します。`deno task service --dry-run` は Local/runtime に定義を検証保存するだけです。インストールは別操作で、使用中ポート、読込済みラベル、競合 plist を拒否します。安定した PATH ランチャを記録します。単独利用時の実行状況の確認には `runtimeRegistry` を設定できます。管理環境で LocalDesk は[統合ディレクトリ](docs/CONFIGURATION.md#project-directory)を読み取り専用で参照します。分類、状態、リンクは LiveLife Projects が、パス、実行ユニット、ポートは Z-Platform が管理します。SQLite のプロジェクト探索は最新キャッシュであり、全走査の監査履歴ではありません。
 
 ```sh
 deno task check

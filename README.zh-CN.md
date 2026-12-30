@@ -107,8 +107,10 @@ Authorization 头。不要通过会让远端客户端看起来像本机的反向
 readiness/liveness probes。`deno task service --dry-run` 在忽略的
 `Local/runtime` 下准备并验证 macOS 登录服务。安装是单独的明确命令；参见
 `deno task service --help`。
-它不得替换已加载的服务或抢占已用端口。其他项目的运行时观测是可选功能，需要明确
-配置 `runtimeRegistry`；未配置时，其运行时状态为未知。
+它不得替换已加载的服务或抢占已用端口。独立运行时可通过
+`runtimeRegistry` 选配运行时观测。在托管工作区，LocalDesk 只读消费
+[统一目录](docs/CONFIGURATION.md#project-directory)。项目分类、状态和链接由
+LiveLife Projects 维护，路径、运行单元和端口由 Z-Platform 提供。
 
 语言、主题、System/Pixel 字体和起始页偏好保存在本产品自己的浏览器存储中。System
 模式为 UI/正文使用比例字体，为技术值使用等宽字体。可选的内置像素字体保留完整

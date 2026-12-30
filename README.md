@@ -130,8 +130,11 @@ restart and shutdown handling. There are no HTTP readiness/liveness probes.
 `deno task service --dry-run` prepares and validates a macOS login service under
 ignored `Local/runtime`. Installation is an explicit separate command; see
 `deno task service --help`. It must not replace a loaded service or seize an
-occupied port. Runtime observations of other projects are optional and require
-an explicitly configured `runtimeRegistry`; without it their runtime is unknown.
+occupied port. Standalone installations can set
+`runtimeRegistry` for optional runtime observations. In a managed
+workspace, LocalDesk reads the project catalog from LiveLife Projects
+and paths, runtime units and ports from Z-Platform via its read-only
+[project directory](docs/CONFIGURATION.md#project-directory).
 
 Language, theme, System/Pixel typography and start-page preferences persist in
 this product's own browser storage. System mode uses proportional UI/prose and

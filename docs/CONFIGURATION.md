@@ -28,7 +28,7 @@ a restart; they do not change the configured paths.
 | `shareCatalogOnLan`            | `false`           | Enables read-only project list, paths and Git status sharing only for selected `lanInterfaces` subnets. Any device on an allowed subnet can read them. Other data and control remain local.       |
 | `lanInterfaces`                | `[]`              | Interface names allowed for sharing, e.g. `["en0"]` for Mac Wi-Fi. Current subnets are checked against the socket peer on each request; missing, ambiguous and link-local networks are denied. |
 | `sourcePaths`                  | `{}`              | Per-module workspace-relative path overrides, e.g. `{"configurations":"my-config"}`. Paths stay inside the selected workspace and outside its `Local` and `.git`; skills use `skills.local.json`. |
-| `runtimeRegistry`              | `null`            | Optional absolute/relative registry file for project runtime observations. Absent means unknown runtime, not HTTP failure. This does not allocate ports or manage services.                       |
+| `runtimeRegistry`              | `null`            | Optional absolute/relative registry file for project runtime observations. Used for workspaces outside the managed directory. This does not allocate ports or manage services.                       |
 | `loc`                          | Empty rules       | Optional per-project code-count profiles and exclusions; private rules belong in the local override.                                                                                              |
 | `codexPath`                    | `codex`           | Resolve a bare executable on PATH or configure a path. No executable means browsing only.                                                                                                         |
 | `modelsFile`                   | `null`            | Auto-resolve `models_cache.json` under CODEX_HOME, otherwise the home `.codex` directory. No credentials are read. Missing/invalid catalog blocks model execution.                                |
@@ -171,3 +171,28 @@ or starts a service; install still refuses loaded labels and conflicting plists.
 An authorized update must first stop its own manager and retain the old definition.
 ProjectStore keeps a latest-scan cache: each scan replaces projects/scan_runs.
 It is not an append-only audit history. Durable jobs/chats/skill records are separate.
+
+## Project directory
+
+LiveLife Projects owns the human catalog, including categories, status
+and links. Z-Platform owns local paths, units and ports. LocalDesk is a
+read-only consumer. Plugin manifests describe workspace tools and
+`public-source.json` lists files for source exports. Neither stores the
+project list.
+
+When the projects connection is enabled, the managed API reads
+`/api/projects/unified` on the local platform at `http://127.0.0.1:9000`
+on refresh. Older installations use `/api/projects` and resolve unit IDs
+through `/api/status`. Each request is limited to 1.5 seconds and 2 MiB.
+If both directories fail, the workbench keeps its last in-memory
+metadata marked stale and continues local discovery. Standalone and
+verification instances use the filesystem without querying the hub.
+
+Only eligible direct children of `projectsRoot` are workspaces.
+LocalDesk joins by path, keeps folder names as task identities and
+retains unlisted local projects. Exempt units and the directory host
+keep their last Git and line-count observations without checkout reads.
+The SQLite cache stores local observations. Directory metadata stays
+in memory. Trusted clients can read `snapshot.directory` and each
+matched project's `catalog` in `/api/workbench`. LAN sharing omits
+these fields. A running process alone cannot prove HTTP reachability.

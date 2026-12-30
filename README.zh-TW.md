@@ -111,8 +111,10 @@ deno task setup --model MODEL_ID --effort EFFORT
 HTTP readiness/liveness probes。`deno task service --dry-run` 在忽略的
 `Local/runtime` 下準備並驗證 macOS 登入服務。安裝是單獨的明確命令；參見
 `deno task service --help`。
-它不得取代已載入的服務或搶占已用連接埠。其他專案的執行階段觀測是選用功能，需要
-明確設定 `runtimeRegistry`；未設定時，其執行階段狀態為未知。
+它不得取代已載入的服務或搶占已用連接埠。獨立執行時可透過
+`runtimeRegistry` 選配執行階段觀測。在受管工作區，LocalDesk 唯讀取用
+[統一目錄](docs/CONFIGURATION.md#project-directory)。專案分類、狀態與連結由
+LiveLife Projects 維護，路徑、執行單元與連接埠由 Z-Platform 提供。
 
 語言、主題、System/Pixel 字型和起始頁偏好儲存在本產品自己的瀏覽器儲存空間中。
 System 模式為 UI/內文使用比例字型，為技術值使用等寬字型。選用的內建像素字型保留

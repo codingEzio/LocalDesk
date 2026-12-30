@@ -19,7 +19,8 @@ Deno.test("LAN project view admits only explicit project and Git fields", () => 
     behind_count: 0,
     upstream: "origin/main",
     loc: { profile: "PRIVATE_SENTINEL", core: 1, test: 1, counted_at: "now" },
-    runtime: { secret: "PRIVATE_SENTINEL" },
+    runtime: { management: { manager: "PRIVATE_SENTINEL" } },
+    catalog: { site: "PRIVATE_SENTINEL" },
   };
   const view = {
     source: "PRIVATE_SENTINEL",
@@ -30,6 +31,7 @@ Deno.test("LAN project view admits only explicit project and Git fields", () => 
     scanning: false,
     snapshot: {
       version: "1",
+      directory: { source: "PRIVATE_SENTINEL" },
       scanned_at: null,
       duration_ms: 1,
       projects: [project],

@@ -9,11 +9,14 @@ export async function scanRoot(
   root: string,
   options: {
     excluded?: Set<string>;
+    preferred?: ReadonlyMap<string, unknown>;
     concurrency?: number;
     timeoutMs?: number;
   } = {},
 ): Promise<ProjectSnapshot[]> {
-  const dirs: { name: string; path: string }[] = [];
+  // A catalog path alone cannot authorize reading a checkout. Start with
+  // eligible directory entries and inspect managed projects first.
+  const dirs = new Map<string, string>();
   for await (const entry of Deno.readDir(root)) {
     if (!entry.isDirectory) continue;
     if (shouldSkipDir(entry.name)) continue;
@@ -25,11 +28,19 @@ export async function scanRoot(
     } catch (error) {
       if (!(error instanceof Deno.errors.NotFound)) throw error;
     }
-    dirs.push({ name: entry.name, path });
+    dirs.set(path, entry.name);
   }
+  const ordered: { name: string; path: string }[] = [];
+  for (const path of options.preferred?.keys() ?? []) {
+    const name = dirs.get(path);
+    if (!name) continue;
+    ordered.push({ name, path });
+    dirs.delete(path);
+  }
+  for (const [path, name] of dirs) ordered.push({ name, path });
   const concurrency = options.concurrency ?? DEFAULT_CONCURRENCY;
   return await mapPool(
-    dirs,
+    ordered,
     concurrency,
     (dir) => inspectRepo(dir.name, dir.path, options.timeoutMs),
   );
