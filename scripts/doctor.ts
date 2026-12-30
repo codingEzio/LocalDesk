@@ -10,9 +10,7 @@ if (!modelsOnly) {
     `Deno ${Deno.version.deno}; LocalDesk ports ${settings.frontendPort}/${settings.backendPort}`,
   );
   for (
-    const [command, args] of [["pnpm", ["--version"]], ["process-compose", [
-      "version",
-    ]], [settings.codexPath, ["--version"]]] as const
+    const [command, args] of [["pnpm", ["--version"]], ["zp", ["--help"]], [settings.codexPath, ["--version"]]] as const
   ) {
     try {
       const out = await new Deno.Command(command, {

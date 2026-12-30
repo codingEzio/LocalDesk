@@ -1,6 +1,17 @@
 import { dirname, join } from "node:path";
 import { loadSettings } from "../backend/settings.ts";
 const root = dirname(import.meta.dirname!);
+const platform = join(dirname(root), "Z-Platform", "zp");
+if (await Deno.stat(join(root, "app.toml")).then((f) => f.isFile, (e) => {
+  if (e instanceof Deno.errors.NotFound) return false;
+  throw e;
+})) {
+  const status = await new Deno.Command(platform, {
+    args: ["group", "X-LocalDesk", "start"],
+    stdout: "inherit", stderr: "inherit",
+  }).spawn().status;
+  Deno.exit(status.code);
+}
 const settings = await loadSettings(root);
 for (
   const path of [

@@ -369,6 +369,15 @@ export async function main(args: string[]) {
   }
   const options = parseServiceOptions(args);
   const root = dirname(import.meta.dirname!);
+  if (await Deno.stat(join(root, "app.toml")).then(
+    (file) => file.isFile,
+    (error) => {
+      if (error instanceof Deno.errors.NotFound) return false;
+      throw error;
+    },
+  )) {
+    throw new Error("Legacy manager retired. Use zp group X-LocalDesk apply.");
+  }
   const settings = await loadSettings(root);
   const home = Deno.env.get("HOME");
   if (!home) {

@@ -1,0 +1,23 @@
+id = "localdesk-web"
+name = "X-LocalDesk"
+kind = "web"
+status = "active"
+managed = true
+exempt = false
+autostart = true
+data_paths = ["@host/STORAGE", "@host/STORAGE/projects.sqlite3", "@project/Local"]
+config_paths = ["@host/STORAGE/settings.unified-20261108.json", "@host/STORAGE/integrations.json", "@host/STORAGE/settings.local.json"]
+git_policy = "private"
+paths = "portable"
+
+[backup]
+"policy" = "preserve in place"
+
+[run]
+"cmd" = ["/opt/homebrew/bin/deno", "run", "-A", "@project/backend/web.ts"]
+"cwd" = "@project"
+"env" = { "HOME" = "~", "PATH" = "@host", "LOCALDESK_DENO" = "@host/DENO", "DENO_TLS_CA_STORE" = "", "DENO_CERT" = "/opt/homebrew/etc/ca-certificates/cert.pem", "LOCALDESK_CONFIG" = "@host/STORAGE/settings.unified-20261108.json", "LOCALDESK_DATA" = "@host/STORAGE", "PROJECT_PORT" = "10001", "LOCALDESK_HOST" = "0.0.0.0" }
+"launchd" = { "KeepAlive" = true, "ThrottleInterval" = 5, "ExitTimeOut" = 35 }
+"port" = 10001
+"bind" = "0.0.0.0"
+"health_url" = "http://127.0.0.1:10001/health"
