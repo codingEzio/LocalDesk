@@ -38,6 +38,21 @@ class PublicSourceTest(unittest.TestCase):
             cwd=root, capture_output=True, text=True,
         )
 
+    def test_private_paths_in_managed_web_sources_are_rejected(self):
+        manifest = self.root / "public-source.json"
+        original = json.loads(manifest.read_text())
+        for name in ("main.go", "go.mod", "compose.yaml.retired"):
+            with self.subTest(name=name):
+                path = self.root / name
+                path.write_text("/" + "home" + "/fixture/private")
+                path.chmod(0o644)
+                files = original["files"] + [{"source": name, "target": name}]
+                files.sort(key=lambda row: row["source"])
+                manifest.write_text(json.dumps({**original, "files": files}))
+                result = self.run_source(self.root)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Review private source content: " + name, result.stderr)
+
     def test_receipt_cannot_switch_a_preparation_checkout(self):
         (self.root / "candidate-receipt.json").write_text("{}")
         result = self.run_source(self.root, "--export")

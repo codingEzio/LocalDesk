@@ -16,7 +16,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = "public-source.json"
 RECEIPT = "candidate-receipt.json"
-TEXT_SUFFIXES = {".swift", ".sh", ".py", ".md", ".json", ".conf", ".txt", ".svg", ".java", ".xml", ".kts", ".properties", ".ts", ".yaml", ".toml", ".kt", ".bat", ".svelte", ".css", ".html", ".lock"}
+TEXT_SUFFIXES = {".swift", ".sh", ".py", ".md", ".json", ".conf", ".txt", ".svg", ".java", ".xml", ".kts", ".properties", ".ts", ".yaml", ".toml", ".kt", ".bat", ".svelte", ".css", ".html", ".lock", ".go", ".mod", ".retired"}
 PATTERNS = [
     re.compile(r"/(?:Users|home)/[^\s/]+/"),
     re.compile("Apple " + r"Development:\s*[^\n\"<>]+"),

@@ -31,6 +31,7 @@ function asCount(stat: LocStat): LocCount {
 export function createLocProvider(
   store: ProjectStore,
   policy?: LocPolicy,
+  preserve = new Set<string>(),
 ): LocProvider {
   let inflight: Promise<void> | null = null;
   let pending: { name: string; path: string }[] | null = null;
@@ -53,7 +54,7 @@ export function createLocProvider(
         parts: count.parts ?? null,
       });
     }
-    store.deleteLoc(drop);
+    store.deleteLoc(drop.filter((name) => !preserve.has(name)));
   };
 
   return {

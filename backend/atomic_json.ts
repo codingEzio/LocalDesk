@@ -17,6 +17,7 @@ export async function atomicJson(path: string, value: unknown): Promise<void> {
         }
         offset += written;
       }
+      await file.sync();
     } finally {
       file.close();
     }

@@ -12,6 +12,7 @@ export type AppOptions = {
   store: ProjectStore;
   root: string;
   scan?: ScanFn;
+  observe?: (path: string) => boolean;
   rescanMs?: number;
   runtime?: RuntimeProvider;
   loc?: LocProvider;
@@ -98,7 +99,11 @@ export function createApp(options: AppOptions) {
         rows,
         Math.max(0, Math.round(performance.now() - t0)),
       );
-      await options.runtime?.refresh(rows.map((row) => row.name));
+      await options.runtime?.refresh(
+        rows.filter((row) => options.observe?.(row.path) ?? true).map((row) =>
+          row.name
+        ),
+      );
       // Direct scanNow callers and HTTP scans must both see the new snapshot.
       cachedProjects = null;
       if (!closed && loc) {

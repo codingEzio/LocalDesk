@@ -7,13 +7,18 @@ export const DEFAULT_CONCURRENCY = 8;
 
 export async function scanRoot(
   root: string,
-  options: { concurrency?: number; timeoutMs?: number } = {},
+  options: {
+    excluded?: Set<string>;
+    concurrency?: number;
+    timeoutMs?: number;
+  } = {},
 ): Promise<ProjectSnapshot[]> {
   const dirs: { name: string; path: string }[] = [];
   for await (const entry of Deno.readDir(root)) {
     if (!entry.isDirectory) continue;
     if (shouldSkipDir(entry.name)) continue;
     const path = join(root, entry.name);
+    if (options.excluded?.has(path)) continue;
     try {
       const marker = await Deno.stat(join(path, ".project-status-ignore"));
       if (marker.isFile) continue;

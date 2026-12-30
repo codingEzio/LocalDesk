@@ -10,8 +10,16 @@
       "target": ".gitignore"
     },
     {
+      "source": "DECISIONS.md",
+      "target": "DECISIONS.md"
+    },
+    {
       "source": "DEPENDENCIES.md",
       "target": "DEPENDENCIES.md"
+    },
+    {
+      "source": "ERRORLOG.txt",
+      "target": "ERRORLOG.txt"
     },
     {
       "source": "LICENSE",
@@ -48,6 +56,14 @@
     {
       "source": "README.zh-TW.md",
       "target": "README.zh-TW.md"
+    },
+    {
+      "source": "TASKS.md",
+      "target": "TASKS.md"
+    },
+    {
+      "source": "app.toml",
+      "target": "app.toml"
     },
     {
       "source": "assets/flow-queue-en.svg",
@@ -140,6 +156,10 @@
     {
       "source": "backend/origin.ts",
       "target": "backend/origin.ts"
+    },
+    {
+      "source": "backend/platform.ts",
+      "target": "backend/platform.ts"
     },
     {
       "source": "backend/projects/backend/exclude.ts",
@@ -474,6 +494,10 @@
       "target": "frontend/vite.config.ts"
     },
     {
+      "source": "justfile",
+      "target": "justfile"
+    },
+    {
       "source": "plugins/configurations.json",
       "target": "plugins/configurations.json"
     },
@@ -498,8 +522,8 @@
       "target": "plugins/utilities.json"
     },
     {
-      "source": "process-compose.yaml",
-      "target": "process-compose.yaml"
+      "source": "process-compose.yaml.retired",
+      "target": "process-compose.yaml.retired"
     },
     {
       "source": "public-source.json",
@@ -628,6 +652,26 @@
     {
       "source": "tests/vite_proxy_e2e_test.ts",
       "target": "tests/vite_proxy_e2e_test.ts"
+    },
+    {
+      "source": "webproxy/assets.go",
+      "target": "webproxy/assets.go"
+    },
+    {
+      "source": "webproxy/go.mod",
+      "target": "webproxy/go.mod"
+    },
+    {
+      "source": "webproxy/main.go",
+      "target": "webproxy/main.go"
+    },
+    {
+      "source": "webproxy/proxy.go",
+      "target": "webproxy/proxy.go"
+    },
+    {
+      "source": "webproxy/proxy_test.go",
+      "target": "webproxy/proxy_test.go"
     }
   ],
   "releaseBlockers": []

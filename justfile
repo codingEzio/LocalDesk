@@ -8,17 +8,26 @@ dev:
     zp start localdesk-api
     zp start localdesk-web
 
-test:
+web-test:
+    GOTOOLCHAIN=local GOPROXY=off go -C webproxy test ./...
+
+web-build:
+    mkdir -p Local/bin
+    CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off go -C webproxy build -trimpath -buildvcs=false -ldflags="-s -w" -o ../Local/bin/localdesk-web .
+
+test: web-test
     python3 -B "{{zp_root}}/recipe.py" test backend/atomic_json.ts
 
 lint:
+    GOTOOLCHAIN=local GOPROXY=off go -C webproxy vet ./...
     deno task check
 
-build:
+build: web-build
     deno task build
     python3 -B "{{zp_root}}/recipe.py" stage
 
 install:
+    test -x Local/bin/localdesk-web
     test -s frontend/dist/index.html
     python3 -B "{{zp_root}}/recipe.py" install
 

@@ -1,7 +1,7 @@
 import { integrations } from "./integrations.ts";
 import { Skills } from "./skills.ts";
 import { join, relative, resolve } from "node:path";
-import { atomicJson, loadJson, local, root, settings } from "./config.ts";
+import { atomicJson, loadJson, local, root, settings, zp } from "./config.ts";
 import { blockedWorkspaceRelative } from "./source_path.ts";
 export type Item = {
   id: string;
@@ -35,6 +35,22 @@ export class Catalog {
   private mutations: Promise<unknown> = Promise.resolve();
   async init() {
     this.preferences = await loadJson(join(local, "modules.json"), {});
+    if (zp.options.workspace_snapshot) {
+      const snapshot = JSON.parse(
+        await Deno.readTextFile(join(local, "catalog.snapshot.json")),
+      );
+      this.scannedAt = snapshot.scannedAt;
+      this.revision = snapshot.revision;
+      this.plugins = snapshot.plugins.map((p: Plugin) => ({
+        ...p,
+        enabled: this.preferences[p.id] ?? p.enabled,
+      }));
+      this.errors = [
+        ...snapshot.errors,
+        "Workspace snapshot: automatic scan paused during maintenance.",
+      ];
+      return;
+    }
     await this.scan();
   }
   enable(id: string, enabled: boolean) {

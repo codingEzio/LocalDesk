@@ -1,6 +1,6 @@
 import { integrations } from "./integrations.ts";
 import { basename, dirname, join, resolve } from "node:path";
-import { settings } from "./config.ts";
+import { settings, zp } from "./config.ts";
 import { shouldSkipDir } from "./projects/backend/exclude.ts";
 
 let projectRoot: string | undefined;
@@ -17,7 +17,7 @@ function verifyWorkspaceIdentity(canonical: string): string {
 
 /** Cache only paths whose source is connected. Disconnected paths are never probed. */
 export async function refreshSourcePaths() {
-  if (integrations.connected("workspace")) {
+  if (integrations.connected("workspace") && !zp.options.workspace_snapshot) {
     try {
       await integrations.read("workspace", async () => {
         verifyWorkspaceIdentity(await Deno.realPath(settings.workspace));

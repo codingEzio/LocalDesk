@@ -8,6 +8,7 @@ import {
 
 type WebOptions = {
   token: string;
+  control?: (req: Request) => Response | undefined;
   frontendPort: number;
   localAddresses: string[];
   shareCatalogOnLan: boolean;
@@ -46,6 +47,10 @@ export function createWebHandler(options: WebOptions) {
       return reject("Local origin required");
     }
     const isLocal = isLoopbackPeer(peerAddress);
+    if (isLocal) {
+      const control = options.control?.(req);
+      if (control) return control;
+    }
     const headers = new Headers(req.headers);
     headers.delete("authorization");
     if (url.pathname === "/api" || url.pathname.startsWith("/api/")) {
@@ -75,13 +80,18 @@ export function createWebHandler(options: WebOptions) {
 }
 
 if (import.meta.main) {
-  const { capability, ports, root, settings } = await import("./config.ts");
+  const { capability, ports, root, settings, zp } = await import("./config.ts");
   const app = await createStaticApp({
     root: root + "/frontend/dist",
     backend: `http://127.0.0.1:${ports.backend}`,
   });
   const handler = createWebHandler({
     token: await capability(),
+    control: (request) =>
+      zp.control(
+        request,
+        () => Deno.statSync(root + "/frontend/dist/index.html").isFile,
+      ),
     frontendPort: ports.frontend,
     localAddresses: [
       "127.0.0.1",
@@ -94,11 +104,11 @@ if (import.meta.main) {
     fetch: app.fetch,
   });
   const server = Deno.serve({
-    hostname: Deno.env.get("LOCALDESK_HOST") ?? settings.frontendHost,
+    hostname: zp.verify
+      ? "127.0.0.1"
+      : Deno.env.get("LOCALDESK_HOST") ?? settings.frontendHost,
     port: ports.frontend,
-  }, (request, info) => handler(request, info.remoteAddr.hostname));
-  const shutdown = () => void server.shutdown();
-  Deno.addSignalListener("SIGTERM", shutdown);
-  Deno.addSignalListener("SIGINT", shutdown);
+  }, zp.measure((request, info) => handler(request, info.remoteAddr.hostname)));
+  zp.ready(() => server.shutdown());
   await server.finished;
 }

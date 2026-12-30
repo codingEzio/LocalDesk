@@ -1,17 +1,40 @@
 import { integrations } from "./integrations.ts";
 import { join } from "node:path";
-import { local, settings } from "./config.ts";
+import { local, settings, zp } from "./config.ts";
 import { ProjectStore } from "./projects/db/store.ts";
-import { createApp, type ProjectsResponse } from "./projects/backend/server.ts";
+import { scanRoot } from "./projects/backend/scan.ts";
+import {
+  createApp,
+  directoryExists,
+  type ProjectsResponse,
+} from "./projects/backend/server.ts";
 import { createRuntimeProvider } from "./projects/backend/runtime.ts";
 import { createLocProvider } from "./projects/backend/loc_job.ts";
 
 /** Own the monitor's migrated scanner, SQLite history and bounded runtime facts. */
 export class Workbench {
   private store = new ProjectStore(join(local, "projects.sqlite3"));
-  private loc = createLocProvider(this.store, settings.loc);
+  private loc = createLocProvider(
+    this.store,
+    settings.loc,
+    new Set<string>(
+      JSON.parse(zp.options.excluded ?? "[]").map((p: string) =>
+        p.split("/").pop()
+      ),
+    ),
+  );
   private locTask: Promise<void> = Promise.resolve();
+  // Keep last-known rows when selected checkouts are unavailable for observation.
+  private excluded = new Set<string>(JSON.parse(zp.options.excluded ?? "[]"));
   private app = createApp({
+    observe: (path) => !this.excluded.has(path),
+    pathExists: (path) => this.excluded.has(path) || directoryExists(path),
+    scan: async (root) => {
+      const cached = this.store.listProjects().filter((row) =>
+        this.excluded.has(row.path)
+      );
+      return [...await scanRoot(root, { excluded: this.excluded }), ...cached];
+    },
     store: this.store,
     root: settings.projectsRoot,
     rescanMs: 0,
@@ -21,7 +44,9 @@ export class Workbench {
     ),
     loc: {
       refresh: (projects) =>
-        this.locTask = this.loc.refresh(projects).then(() => this.capture()),
+        this.locTask = this.loc.refresh(
+          projects.filter((row) => !this.excluded.has(row.path)),
+        ).then(() => this.capture()),
     },
   });
   private snapshot: ProjectsResponse | null = null;
@@ -35,6 +60,7 @@ export class Workbench {
       source: "X-LocalDesk",
       fetchedAt: this.fetchedAt,
       connected: integrations.connected("projects"),
+      cachedOnly: [...this.excluded].map((p) => p.split("/").pop()),
       stale: !!this.error,
       error: this.error,
       scanning: !!this.busy,
@@ -84,6 +110,11 @@ export class Workbench {
       }
     })();
     return this.busy;
+  }
+  healthy(): boolean {
+    return !!this.store.connection.prepare(
+      "SELECT 1 FROM sqlite_schema LIMIT 1",
+    ).get();
   }
   async stop() {
     this.stopped = true;

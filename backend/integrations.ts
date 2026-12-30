@@ -1,5 +1,5 @@
 import { isAbsolute, join, relative, sep } from "node:path";
-import { atomicJson, loadJson, local, settings } from "./config.ts";
+import { atomicJson, loadJson, local, settings, zp } from "./config.ts";
 
 export type SourceId = "workspace" | "projects";
 const ids: SourceId[] = ["workspace", "projects"];
@@ -107,6 +107,13 @@ export class Integrations {
         const path = source === "workspace"
           ? settings.workspace
           : settings.projectsRoot;
+        if (
+          source === "workspace" && zp.options.workspace_snapshot &&
+          this.state[key] === path
+        ) {
+          // Validate the identity when the user opens the source, before allowing access.
+          continue;
+        }
         try {
           const canonical = await Deno.realPath(path);
           if (this.state[key] && this.state[key] !== canonical) {
@@ -145,6 +152,12 @@ export class Integrations {
   }
   require(id: SourceId) {
     if (!this.connected(id)) throw new Error(`Source disconnected: ${id}`);
+    if (
+      id === "workspace" && zp.options.workspace_snapshot &&
+      Deno.realPathSync(settings.workspace) !== this.state.workspaceCanonical
+    ) {
+      throw new Error("Workspace identity changed");
+    }
   }
   async read<T>(id: SourceId, action: () => Promise<T>): Promise<T> {
     this.require(id);

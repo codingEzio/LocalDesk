@@ -5,10 +5,12 @@ import {
   capability,
   executionOptions,
   json,
+  local,
   ports,
   preset,
   root,
   settings,
+  zp,
 } from "./config.ts";
 import { Catalog } from "./catalog.ts";
 import { Skills } from "./skills.ts";
@@ -31,7 +33,7 @@ function withSkillsSources<T>(action: () => Promise<T>): Promise<T> {
     () => integrations.read("projects", action),
   );
 }
-void workbench.start();
+if (!zp.verify) void workbench.start();
 let jobsReady = false;
 const allowedOrigin = (origin: string) => {
   let addresses: string[] = [];
@@ -82,9 +84,13 @@ async function body(req: Request) {
   }
   return JSON.parse(await new Blob(chunks).text());
 }
+// Finish asynchronous initialization before the first health check can succeed.
+await jobs.init();
+jobsReady = true;
+await catalog.init();
 const server = Deno.serve(
   { hostname: "127.0.0.1", port: ports.backend },
-  async (req) => {
+  zp.measure(async (req) => {
     const url = new URL(req.url);
     const path = url.pathname;
     const trusted = req.headers.get("authorization") === `Bearer ${token}`;
@@ -95,6 +101,12 @@ const server = Deno.serve(
     if (origin && !allowedOrigin(origin)) {
       return json({ error: "Local origin required" }, 403);
     }
+    const file = join(local, "projects.sqlite3");
+    const answer = zp.control(req, () => workbench.healthy(), [
+      file,
+      file + "-wal",
+    ], { version: "0.2.1", catalogReady: !!catalog.scannedAt });
+    if (answer) return answer;
     const sharedCatalog = settings.shareCatalogOnLan && req.method === "GET" &&
       ["/api/state", "/api/workbench"].includes(path);
     if (path.startsWith("/api/") && !trusted && !sharedCatalog) {
@@ -224,7 +236,7 @@ const server = Deno.serve(
         return json({ accepted: true }, 202);
       }
       if (path === "/api/refresh" && req.method === "POST") {
-        void catalog.scan();
+        if (!zp.options.workspace_snapshot) void catalog.scan();
         void refreshRunner();
         return json({ accepted: true }, 202);
       }
@@ -341,13 +353,10 @@ const server = Deno.serve(
     } catch (e) {
       return json({ error: e instanceof Error ? e.message : String(e) }, 400);
     }
-  },
+  }),
 );
-await jobs.init();
-jobsReady = true;
-await catalog.init();
 const timer = setInterval(() => {
-  void catalog.scan();
+  if (!zp.options.workspace_snapshot) void catalog.scan();
 }, settings.scanIntervalMs);
 async function shutdown() {
   clearInterval(timer);
@@ -355,8 +364,7 @@ async function shutdown() {
   await jobs.shutdown();
   await server.shutdown();
 }
-Deno.addSignalListener("SIGTERM", () => void shutdown());
-Deno.addSignalListener("SIGINT", () => void shutdown());
+zp.ready(shutdown);
 console.log(
   JSON.stringify({
     service: "LocalDesk",

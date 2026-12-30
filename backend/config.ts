@@ -4,12 +4,23 @@ import { fileURLToPath } from "node:url";
 import { dataDirectory } from "./runtime_paths.ts";
 export { atomicJson } from "./atomic_json.ts";
 export const root = dirname(dirname(fileURLToPath(import.meta.url)));
+import { platform } from "./platform.ts";
+
+export const zp = platform(Deno.env.get("ZP_ID") === "localdesk-api");
+if (zp.id) {
+  Deno.env.set("LOCALDESK_DATA", zp.data!);
+  Deno.env.set("LOCALDESK_DENO", Deno.execPath());
+  if (!zp.verify) {
+    Deno.env.set("LOCALDESK_CONFIG", zp.config + "/settings.json");
+    if (zp.options.ca) Deno.env.set("DENO_CERT", zp.options.ca);
+  }
+}
 export const settings = await loadSettings(root);
 export const local = dataDirectory(root);
 await Deno.mkdir(local, { recursive: true, mode: 0o700 });
 export const ports = {
-  frontend: settings.frontendPort,
-  backend: settings.backendPort,
+  frontend: zp.id === "localdesk-web" ? zp.port : settings.frontendPort,
+  backend: zp.id === "localdesk-api" ? zp.port : settings.backendPort,
 };
 export const json = (body: unknown, status = 200) =>
   Response.json(body, {
@@ -28,6 +39,11 @@ export async function loadJson<T>(path: string, fallback: T): Promise<T> {
   }
 }
 export async function capability() {
+  if (zp.id === "localdesk-web" && !zp.verify) {
+    const key = (await Deno.readTextFile(zp.config + "/capability")).trim();
+    if (!key) throw Error("Missing API capability");
+    return key;
+  }
   const path = join(local, "capability");
   try {
     return (await Deno.readTextFile(path)).trim();
