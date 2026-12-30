@@ -52,6 +52,7 @@ Deno.test({
           "lan_network.ts",
           "static-web.ts",
           "config.ts",
+          "platform.ts",
           "runtime_paths.ts",
           "settings.ts",
           "atomic_json.ts",

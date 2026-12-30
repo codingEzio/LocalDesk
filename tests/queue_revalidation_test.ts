@@ -99,6 +99,7 @@ Deno.test("queued work survives source revalidation and resumes in order", async
         "jobs.ts",
         "integrations.ts",
         "config.ts",
+        "platform.ts",
         "settings.ts",
         "runtime_paths.ts",
         "atomic_json.ts",

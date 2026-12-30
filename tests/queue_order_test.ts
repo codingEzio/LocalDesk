@@ -93,6 +93,7 @@ Deno.test("durable queue order survives equal and backward clocks", async (t) =>
         "jobs.ts",
         "integrations.ts",
         "config.ts",
+        "platform.ts",
         "settings.ts",
         "runtime_paths.ts",
         "atomic_json.ts",

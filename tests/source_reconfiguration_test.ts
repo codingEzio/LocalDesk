@@ -46,6 +46,7 @@ Deno.test("explicit source reconfiguration and same-path retarget remain distinc
       const file of [
         "integrations.ts",
         "config.ts",
+        "platform.ts",
         "settings.ts",
         "runtime_paths.ts",
         "atomic_json.ts",

@@ -90,6 +90,7 @@ Deno.test("source connections protect overlapping roots, restart and atomic fail
       const file of [
         "integrations.ts",
         "config.ts",
+        "platform.ts",
         "settings.ts",
         "runtime_paths.ts",
         "atomic_json.ts",
